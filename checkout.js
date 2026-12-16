@@ -1,5 +1,5 @@
 (function () {
-  var IG = "based.suli";
+  var IG = "based.iq";
   var cart = {};
 
   var css = document.createElement("style");

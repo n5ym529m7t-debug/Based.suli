@@ -81,7 +81,7 @@ function load() {
     .then(function (t) {
       var re = /\{n:"([^"]+)"/g, m, found = [];
       while ((m = re.exec(t))) found.push(m[1]);
-      names = found.length ? found : FALLBACK;
+      names = (found.length ? found : FALLBACK).concat(["Magnesium Deodorant (Bergamot Vanilla)","Magnesium Deodorant (Santal)","Magnesium Deodorant (Guava Nectar)","Body Lotion (Dawn)","Body Lotion (Dusk)","Body Lotion (Amber)"]);
     })
     .catch(function () { names = FALLBACK; })
     .then(function () { return fetch("stock.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }); })

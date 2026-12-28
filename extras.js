@@ -32,7 +32,7 @@ var lang="en";
 try{lang=localStorage.getItem("lang")||"en"}catch(e){}
 
 var css=document.createElement("style");
-css.textContent=".xbtn{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:.55rem 1rem;font:inherit;cursor:pointer;text-decoration:none;display:inline-block;margin:.25rem}#lang{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.4rem;font:inherit}#routine,#reviews{padding:2.5rem 0}.rev{background:var(--card);padding:1rem;margin-bottom:.6rem}";
+css.textContent=".xbtn{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:.55rem 1rem;font:inherit;cursor:pointer;text-decoration:none;display:inline-block;margin:.25rem}#lang{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.4rem;font:inherit}#reviews{padding:2.5rem 0}.rev{background:var(--card);padding:1rem;margin-bottom:.6rem}";
 document.head.appendChild(css);
 
 var sel=document.createElement("select");sel.id="lang";sel.setAttribute("aria-label","Language");
@@ -41,9 +41,15 @@ sel.value=lang;document.querySelector("header nav").appendChild(sel);
 
 function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 var hero=document.getElementById("top"),shop=document.getElementById("shop"),about=document.getElementById("about");
-var go=el("a","Find your routine","xbtn");go.href="#routine";go.style.marginTop="1rem";hero.appendChild(go);
+var go=el("button","Find your routine","xbtn");go.type="button";go.style.marginTop="1rem";hero.appendChild(go);
 
-var rt=el("section");rt.id="routine";shop.parentNode.insertBefore(rt,shop);
+var pop=el("div");pop.id="routine";pop.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:40;display:none;align-items:center;justify-content:center;padding:1rem";
+var box=el("div");box.style.cssText="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:1.25rem;width:100%;max-width:420px;max-height:85%;overflow:auto";
+var x=el("button","×","xbtn");x.type="button";x.setAttribute("aria-label","Close");x.style.cssText="display:block;margin-inline-start:auto";
+var rt=el("div");box.appendChild(x);box.appendChild(rt);pop.appendChild(box);document.body.appendChild(pop);
+function close(){pop.style.display="none"}
+go.onclick=function(){start();pop.style.display="flex"};
+x.onclick=close;pop.onclick=function(e){if(e.target===pop)close()};
 var PLANS={"Hair":{"Curly hair":["The Complete Curly Bundle","Shampoo"],"Volume and texture":["Shampoo","Texture Powder","Sea Salt Spray"],"Hold and styling":["Hair Clay","Pomade"],"Soft and shiny":["Shampoo","Conditioner","Hair Elixir"]},
 "Skin":{"Daily care":["Daily Facial Cleanser","Daily Facial Moisturizer"],"Glow and refresh":["Multi-Active Skin Elixir","Skin Revival Spray"],"Under eyes":["Daily Facial Cleanser","Under Eye Elixir","Daily Facial Moisturizer"]}};
 function step(title,items,pick){
@@ -57,6 +63,7 @@ function start(){step("What do you need help with?",Object.keys(PLANS),function(
   });
 });}
 function show(name){
+  close();
   var all=document.querySelector('.tab[data-c="All"]');if(all)all.click();
   var h=[].filter.call(document.querySelectorAll(".card h3"),function(x){return x.textContent===name})[0];
   if(h)h.closest(".card").scrollIntoView({behavior:"smooth",block:"center"});

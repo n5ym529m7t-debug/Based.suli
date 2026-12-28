@@ -50,8 +50,18 @@ var rt=el("div");box.appendChild(x);box.appendChild(rt);pop.appendChild(box);doc
 function close(){pop.style.display="none"}
 go.onclick=function(){start();pop.style.display="flex"};
 x.onclick=close;pop.onclick=function(e){if(e.target===pop)close()};
-var PLANS={"Hair":{"Curly hair":["The Complete Curly Bundle","Shampoo"],"Volume and texture":["Shampoo","Texture Powder","Sea Salt Spray"],"Hold and styling":["Hair Clay","Pomade"],"Soft and shiny":["Shampoo","Conditioner","Hair Elixir"]},
-"Skin":{"Daily care":["Daily Facial Cleanser","Daily Facial Moisturizer"],"Glow and refresh":["Multi-Active Skin Elixir","Skin Revival Spray"],"Under eyes":["Daily Facial Cleanser","Under Eye Elixir","Daily Facial Moisturizer"]}};
+var PLANS={
+  "Hair":{
+    "Curly hair":["Curl Cream","Curl Gel","Mousse","Leave-In Conditioner","Curl Refresh Spray","Shampoo","Conditioner"],
+    "Straight hair":["Texture Powder","Clay","Pomade","Sea Salt Spray","Leave-In Conditioner","Shampoo","Conditioner"]
+  },
+  "Skin":{
+    "Daily care":["Daily Facial Cleanser","Daily Facial Moisturizer"],
+    "Glow and refresh":["Multi-Active Skin Elixir","Skin Revival Spray"],
+    "Under eyes":["Daily Facial Cleanser","Under Eye Elixir","Daily Facial Moisturizer"]
+  }
+};
+
 function step(title,items,pick){
   rt.innerHTML="";rt.appendChild(el("h2","Find your routine"));rt.appendChild(el("p",title));
   items.forEach(function(n){var b=el("button",n,"xbtn");b.type="button";b.onclick=function(){pick(n)};rt.appendChild(b)});

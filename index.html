@@ -131,6 +131,49 @@ grid.addEventListener("click",function(e){if(e.target.closest(".add")){count++;c
 render();
 document.getElementById("banner").innerHTML=["Multi-Active Skin Elixir","Shampoo","Pomade"].map(function(n){return '<img src="'+IMGS[n]+'" alt="'+n+'">';}).join("");
 </script>
+<section id="reviews" style="max-width:500px;margin:40px auto;padding:16px;text-align:center">
+  <h2>Customer Reviews</h2>
+  <div id="rv-list">Loading...</div>
+  <form id="rv-form" style="display:grid;gap:10px;margin-top:20px">
+    <input id="rv-name" placeholder="Your name" maxlength="50" required style="padding:12px;font-size:16px">
+    <select id="rv-rating" style="padding:12px;font-size:16px">
+      <option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option>
+    </select>
+    <textarea id="rv-comment" placeholder="Your review" maxlength="500" required style="padding:12px;font-size:16px"></textarea>
+    <button style="padding:12px;font-size:16px">Send review</button>
+  </form>
+  <p id="rv-msg"></p>
+</section>
+<script>
+(() => {
+  const url = "https://cecededjtnejfucchdlc.supabase.co/rest/v1/reviews";
+  const key = "sb_publishable_et_0y8iaG80u1uV5VdeQnQ_23bAAJLq";
+  const $ = id => document.getElementById(id);
+
+  fetch(url + "?select=name,rating,comment&order=created_at.desc", { headers: { apikey: key } })
+    .then(r => { if (!r.ok) throw 0; return r.json(); })
+    .then(rows => {
+      $("rv-list").textContent = rows.length ? "" : "No reviews yet.";
+      rows.forEach(x => {
+        const p = document.createElement("p");
+        p.textContent = "★".repeat(x.rating) + " " + x.name + ": " + x.comment;
+        $("rv-list").appendChild(p);
+      });
+    })
+    .catch(() => $("rv-list").textContent = "Couldn't load reviews.");
+
+  $("rv-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { apikey: key, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ name: $("rv-name").value, rating: Number($("rv-rating").value), comment: $("rv-comment").value })
+    }).catch(() => null);
+    $("rv-msg").textContent = res && res.ok ? "Thank you! Your review will show after approval." : "Something went wrong. Try again.";
+    if (res && res.ok) e.target.reset();
+  });
+})();
+</script>
 </body><script src="checkout.js"></script>
 <script src="body.js"></script>
   <script src="extras.js"></script>

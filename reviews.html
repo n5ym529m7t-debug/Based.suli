@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Based reviews</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:520px;padding:24px 16px;background:#000;color:#f5efe0;font:17px/1.5 system-ui,sans-serif}
+h1{font:700 30px Georgia,serif;color:#d4af37;margin:0 0 16px}
+input,button{font:inherit;border-radius:10px;border:1px solid #6b5a22;padding:12px;width:100%}
+input{background:#15120a;color:#f5efe0;margin-bottom:10px}
+button{background:#d4af37;color:#000;font-weight:700}
+button.alt{background:none;color:#f5efe0}
+.row{display:flex;gap:8px;margin-bottom:8px}
+article{border-bottom:1px solid #3a3113;padding:16px 0}
+article p{margin:4px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.stars{color:#d4af37}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<h1>Based reviews</h1>
+
+<form id="login">
+  <input id="email" type="email" value="lanarrebwar@icloud.com" autocomplete="username" required>
+  <input id="pass" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button>Open reviews</button>
+</form>
+
+<div id="app" hidden>
+  <div class="row">
+    <button id="tabWait">Waiting</button>
+    <button id="tabLive" class="alt">On website</button>
+  </div>
+  <button id="refresh" class="alt">Refresh</button>
+  <div id="list"></div>
+</div>
+<p id="msg" role="status"></p>
+
+<script>
+const URL_ = "https://cecededjtnejfucchdlc.supabase.co";
+const KEY = "sb_publishable_et_0y8iaG80u1uV5VdeQnQ_23bAAJLq";
+const $ = id => document.getElementById(id);
+let token = "", live = false;
+
+async function api(path, method = "GET", body) {
+  const headers = { apikey: KEY, "Content-Type": "application/json", Prefer: "return=representation" };
+  if (token) headers.Authorization = "Bearer " + token;
+  const r = await fetch(URL_ + path, { method, headers, body: body && JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.msg || data.message || data.error_description || "Error " + r.status);
+  return data;
+}
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  e.textContent = text || "";
+  if (cls) e.className = cls;
+  return e;
+}
+
+async function load() {
+  $("tabWait").className = live ? "alt" : "";
+  $("tabLive").className = live ? "" : "alt";
+  $("msg").textContent = "Loading…";
+  $("list").replaceChildren();
+  try {
+    const rows = await api("/rest/v1/reviews?select=*&order=created_at.desc&approved=" + (live ? "is.true" : "not.is.true"));
+    $("msg").textContent = rows.length ? "" : live ? "No reviews on the website yet." : "No reviews waiting.";
+    rows.forEach(show);
+  } catch (e) { $("msg").textContent = e.message; }
+}
+
+function show(v) {
+  const card = el("article");
+  const stars = Math.max(0, Math.min(5, Number(v.rating) || 0));
+  const buttons = el("div", "", "row");
+  const main = el("button", live ? "Hide" : "Approve");
+  const del = el("button", live ? "Delete" : "Reject", "alt");
+  main.onclick = () => act(v.id, "PATCH", { approved: !live });
+  del.onclick = () => confirm("Delete this review forever?") && act(v.id, "DELETE");
+  buttons.append(main, del);
+  card.append(el("strong", v.name), el("div", "★".repeat(stars), "stars"), el("p", v.comment), buttons);
+  $("list").append(card);
+}
+
+async function act(id, method, body) {
+  try {
+    const done = await api("/rest/v1/reviews?id=eq." + encodeURIComponent(id), method, body);
+    if (!done.length) throw new Error("Nothing changed. Check that your email code ran in Supabase.");
+    load();
+  } catch (e) { alert(e.message); }
+}
+
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  $("msg").textContent = "Opening…";
+  try {
+    const d = await api("/auth/v1/token?grant_type=password", "POST", { email: $("email").value.trim().toLowerCase(), password: $("pass").value });
+    token = d.access_token;
+    $("login").hidden = true;
+    $("app").hidden = false;
+    load();
+  } catch (err) { $("msg").textContent = err.message; }
+};
+$("tabWait").onclick = () => { live = false; load(); };
+$("tabLive").onclick = () => { live = true; load(); };
+$("refresh").onclick = load;
+</script>
+</body>
+</html>

@@ -83,7 +83,7 @@ start();
 var rv=el("section");rv.id="reviews";rv.appendChild(el("h2","Reviews"));
 if(!REVIEWS.length)rv.appendChild(el("p","No reviews yet. Tried our products? Tell us what you think."));
 REVIEWS.forEach(function(r){var d=el("div","","rev");d.appendChild(el("p","“"+r.text+"”"));d.appendChild(el("strong",r.name));rv.appendChild(d)});
-var send=el("a","Send a review","xbtn");send.href="https://instagram.com/based.iq";rv.appendChild(send);
+
 about.parentNode.insertBefore(rv,about);
 
 var orig=new WeakMap();

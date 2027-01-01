@@ -67,7 +67,7 @@ function step(title,items,pick){
   items.forEach(function(n){var b=el("button",n,"xbtn");b.type="button";b.onclick=function(){pick(n)};rt.appendChild(b)});
 }
 function start(){step("What do you need help with?",Object.keys(PLANS),function(a){
-  step("What is your hair type?",Object.keys(PLANS[a]),function(g){
+  step(a==="Hair"?"What is your hair type?":"What is your goal?",Object.keys(PLANS[a]),function(g){
     step("Your routine (tap a product)",PLANS[a][g],show);
     var r=el("button","Start again","xbtn");r.onclick=start;rt.appendChild(el("br"));rt.appendChild(r);
   });

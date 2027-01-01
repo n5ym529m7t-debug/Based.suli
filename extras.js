@@ -52,8 +52,8 @@ go.onclick=function(){start();pop.style.display="flex"};
 x.onclick=close;pop.onclick=function(e){if(e.target===pop)close()};
 var PLANS={
   "Hair":{
-    "Curly hair":["Curl Cream","Curl Gel","Mousse","Leave-In Conditioner","Curl Refresh Spray","Shampoo","Conditioner"],
-    "Straight hair":["Texture Powder","Clay","Pomade","Sea Salt Spray","Leave-In Conditioner","Shampoo","Conditioner"]
+       "Curly hair":["Curl Cream","Curl Gel","Curl Mousse","Leave-In Conditioner","Curl Refresh Spray","Shampoo","Conditioner","hair elixir"],
+   "Straight hair":["Texture Powder","Hair Clay","Pomade","Sea Salt Spray","Leave-In Conditioner","Shampoo","Conditioner"]
   },
   "Skin":{
     "Daily care":["Daily Facial Cleanser","Daily Facial Moisturizer"],
